@@ -1,0 +1,82 @@
+[
+  {
+    "id": 1,
+    "title": "Neck and shoulder rolls",
+    "category": "Stretch",
+    "duration_minutes": 2,
+    "description": "Sit tall, drop your shoulders and roll them slowly backwards ten times. Then tilt your ear towards each shoulder and hold for 15 seconds.",
+    "img_src": "https://images.unsplash.com/photo-1758599879824-70312ad2da9f?w=800&q=80&auto=format&fit=crop"
+  },
+  {
+    "id": 2,
+    "title": "Standing reach",
+    "category": "Stretch",
+    "duration_minutes": 3,
+    "description": "Stand up, lace your fingers and reach for the ceiling. Lean gently to the left and right, then fold forward and let your arms hang.",
+    "img_src": "https://images.unsplash.com/photo-1552196527-bffef41ef674?w=800&q=80&auto=format&fit=crop"
+  },
+  {
+    "id": 3,
+    "title": "Wrist and hand reset",
+    "category": "Stretch",
+    "duration_minutes": 2,
+    "description": "Hold one arm out, palm up, and pull the fingers back gently with the other hand. Swap sides, then make ten slow fists.",
+    "img_src": "https://images.unsplash.com/photo-1556505619-560ec2cb7c94?w=800&q=80&auto=format&fit=crop"
+  },
+  {
+    "id": 4,
+    "title": "20-20-20 eye rest",
+    "category": "Eyes",
+    "duration_minutes": 1,
+    "description": "Look at something at least 20 feet away for 20 seconds. Blink slowly. Repeat three times to relax the eye muscles.",
+    "img_src": "https://images.unsplash.com/photo-1523956468692-1e219561ea46?w=800&q=80&auto=format&fit=crop"
+  },
+  {
+    "id": 5,
+    "title": "Box breathing",
+    "category": "Breathe",
+    "duration_minutes": 4,
+    "description": "Breathe in for 4 seconds, hold for 4, breathe out for 4, hold for 4. Keep the rhythm for four minutes to calm your heart rate.",
+    "img_src": "https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=800&q=80&auto=format&fit=crop"
+  },
+  {
+    "id": 6,
+    "title": "Walk around the block",
+    "category": "Move",
+    "duration_minutes": 10,
+    "description": "Leave the desk and phone behind. A short walk gets your blood moving and gives your mind a proper reset.",
+    "img_src": "https://images.unsplash.com/photo-1477332552946-cfb384aeaf1c?w=800&q=80&auto=format&fit=crop"
+  },
+  {
+    "id": 7,
+    "title": "Refill your water",
+    "category": "Move",
+    "duration_minutes": 3,
+    "description": "Walk to the kitchen and drink a full glass of water. Even mild dehydration makes it harder to focus.",
+    "img_src": "https://images.unsplash.com/photo-1534616042650-80f5c9b61f09?w=800&q=80&auto=format&fit=crop"
+  },
+  {
+    "id": 8,
+    "title": "Take the stairs",
+    "category": "Move",
+    "duration_minutes": 5,
+    "description": "Climb two or three flights of stairs at an easy pace. It wakes up your legs after a long time sitting.",
+    "img_src": "https://images.unsplash.com/photo-1524287515726-d6bd6805ad27?w=800&q=80&auto=format&fit=crop"
+  },
+  {
+    "id": 9,
+    "title": "Mindful minute",
+    "category": "Breathe",
+    "duration_minutes": 5,
+    "description": "Close your eyes and notice five things you can hear and three things you can feel. Let thoughts pass without following them.",
+    "img_src": "https://images.unsplash.com/photo-1758499947613-545e373b2ee5?w=800&q=80&auto=format&fit=crop"
+  },
+  {
+    "id": 10,
+    "title": "Daylight break",
+    "category": "Eyes",
+    "duration_minutes": 10,
+    "description": "Step outside and look into the distance. Natural light helps your eyes and keeps your body clock on track.",
+    "img_src": "https://images.unsplash.com/photo-1487956382158-bb926046304a?w=800&q=80&auto=format&fit=crop"
+  }
+]

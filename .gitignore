@@ -1,0 +1,21 @@
+# Android Studio settings (each of us has our own)
+.idea/
+*.iml
+
+# Build output
+.gradle
+.kotlin
+/build
+/captures
+.externalNativeBuild
+.cxx
+
+# Only makes sense on your own computer (it points at your Android SDK)
+local.properties
+
+# Crash logs Java sometimes leaves behind
+hs_err_pid*.log
+replay_pid*.log
+
+# Mac junk
+.DS_Store
