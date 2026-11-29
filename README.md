@@ -31,6 +31,16 @@ have to change one web address.
 - `Session`, `Alert` and `BreakIdea` data classes. `@SerialName` matches them up with the field
   names in the JSON.
 
+### Navigation and screen sizes (Roman)
+
+- A `NavHost` with a route for each screen. The top bar shows the screen's title, a back arrow on
+  inner screens and a settings button.
+- Phones get a bottom bar. Tablets, and phones turned sideways, get a rail down the side instead.
+  The window size class decides which one, like in the Reply codelab.
+- Every tab remembers where you were when you switch away and come back.
+- `MainActivity` logs every lifecycle callback, from `onCreate` to `onDestroy`, under the tag
+  `MainActivity` (like the Dessert Clicker codelab).
+
 ## Built with
 
 Kotlin, Jetpack Compose, Material 3, Navigation Compose, ViewModel and StateFlow, Retrofit with

@@ -3,4 +3,14 @@
     <string name="welcome_title">AntiBurnout Companion</string>
     <string name="welcome_tagline">Your desk, your rhythm.</string>
     <string name="welcome_body">The phone side of our AntiBurnout desk system. It shows what your desk sensors recorded, suggests breaks and helps you plan a healthier work day.</string>
+
+    <!-- Navigation -->
+    <string name="home">Home</string>
+    <string name="sessions">Sessions</string>
+    <string name="breaks">Breaks</string>
+    <string name="journal">Journal</string>
+    <string name="planner">Planner</string>
+    <string name="settings">Settings</string>
+    <string name="back_button">Back</string>
+    <string name="coming_soon">Coming soon</string>
 </resources>
