@@ -30,6 +30,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -38,6 +39,8 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.antiburnout.R
 import com.example.antiburnout.ui.home.HomeScreen
+import com.example.antiburnout.ui.sessions.SessionsScreen
+import com.example.antiburnout.ui.sessions.SessionsViewModel
 
 enum class AntiBurnoutScreen(@StringRes val title: Int, val icon: ImageVector) {
     Home(title = R.string.home, icon = Icons.Filled.Home),
@@ -134,6 +137,7 @@ fun AntiBurnoutNavigationRail(
 @Composable
 fun AntiBurnoutApp(
     windowSize: WindowWidthSizeClass,
+    sessionsViewModel: SessionsViewModel = viewModel(factory = SessionsViewModel.Factory),
     navController: NavHostController = rememberNavController()
 ) {
     val backStackEntry by navController.currentBackStackEntryAsState()
@@ -184,7 +188,11 @@ fun AntiBurnoutApp(
                     HomeScreen(modifier = Modifier.fillMaxSize())
                 }
                 composable(route = AntiBurnoutScreen.Sessions.name) {
-                    ComingSoonScreen(screen = AntiBurnoutScreen.Sessions)
+                    SessionsScreen(
+                        sessionsUiState = sessionsViewModel.sessionsUiState,
+                        retryAction = sessionsViewModel::getSessions,
+                        modifier = Modifier.fillMaxSize()
+                    )
                 }
                 composable(route = AntiBurnoutScreen.Breaks.name) {
                     ComingSoonScreen(screen = AntiBurnoutScreen.Breaks)

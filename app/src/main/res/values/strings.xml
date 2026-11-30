@@ -13,4 +13,22 @@
     <string name="settings">Settings</string>
     <string name="back_button">Back</string>
     <string name="coming_soon">Coming soon</string>
+
+    <!-- Loading from the mock API -->
+    <string name="loading">Loading desk data…</string>
+    <string name="loading_failed">Couldn\'t reach the desk data. Check your internet connection and try again.</string>
+    <string name="retry">Retry</string>
+
+    <!-- Sessions -->
+    <string name="day_total">%1$s at the desk</string>
+    <string name="time_range">%1$s – %2$s</string>
+    <string name="now">now</string>
+    <string name="at_desk_for">%1$s at your desk</string>
+    <string name="status_active">At desk now</string>
+    <string name="status_completed">Completed</string>
+    <string name="presence_percent">Presence %1$d%%</string>
+    <plurals name="alert_count">
+        <item quantity="one">%1$d alert</item>
+        <item quantity="other">%1$d alerts</item>
+    </plurals>
 </resources>

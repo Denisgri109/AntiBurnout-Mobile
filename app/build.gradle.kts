@@ -35,6 +35,10 @@ android {
     buildFeatures {
         compose = true
     }
+    testOptions {
+        // Lets the ViewModels call Log.d(...) inside plain JUnit tests
+        unitTests.isReturnDefaultValues = true
+    }
 }
 
 dependencies {

@@ -41,6 +41,20 @@ have to change one web address.
 - `MainActivity` logs every lifecycle callback, from `onCreate` to `onDestroy`, under the tag
   `MainActivity` (like the Dessert Clicker codelab).
 
+### Desk sessions from the internet (Denis)
+
+- `AntiBurnoutApiService` uses Retrofit to download `sessions.json`, and kotlinx.serialization turns
+  it into our data classes (same idea as the Mars Photos and Amphibians codelabs).
+- `AppContainer` and `AntiBurnoutApplication` make one shared repository for the whole app. This is
+  manual dependency injection.
+- `SessionsViewModel` has a `SessionsUiState` that's either Loading, Success or Error. It logs what
+  it loaded, or why it failed.
+- The Sessions screen is a `LazyColumn` of cards grouped by day. Each card shows the times, how long
+  you were at the desk, a presence bar and how many alerts there were. With no internet you get a
+  Retry screen.
+- Tests: `SessionsViewModelTest` uses a fake repository, and `MockDataTest` checks the JSON still
+  fits our data classes.
+
 ## Built with
 
 Kotlin, Jetpack Compose, Material 3, Navigation Compose, ViewModel and StateFlow, Retrofit with
