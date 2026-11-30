@@ -8,6 +8,7 @@ import retrofit2.Retrofit
 
 interface AppContainer {
     val sessionsRepository: SessionsRepository
+    val breaksRepository: BreaksRepository
 }
 
 class DefaultAppContainer : AppContainer {
@@ -28,5 +29,9 @@ class DefaultAppContainer : AppContainer {
 
     override val sessionsRepository: SessionsRepository by lazy {
         NetworkSessionsRepository(retrofitService)
+    }
+
+    override val breaksRepository: BreaksRepository by lazy {
+        NetworkBreaksRepository(retrofitService)
     }
 }

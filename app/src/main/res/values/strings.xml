@@ -31,4 +31,13 @@
         <item quantity="one">%1$d alert</item>
         <item quantity="other">%1$d alerts</item>
     </plurals>
+
+    <!-- Breaks -->
+    <string name="break_timer">Break timer</string>
+    <string name="all_categories">All</string>
+    <string name="break_info">%1$s · %2$s</string>
+    <string name="start">Start</string>
+    <string name="pause">Pause</string>
+    <string name="reset">Reset</string>
+    <string name="break_done">Break done. Nice work!</string>
 </resources>

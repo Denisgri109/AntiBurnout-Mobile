@@ -1,5 +1,6 @@
 package com.example.antiburnout
 
+import com.example.antiburnout.model.BreakIdea
 import com.example.antiburnout.model.Session
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
@@ -31,5 +32,17 @@ class MockDataTest {
         val sessions = json.decodeFromString<List<Session>>(readMockFile("sessions.json"))
 
         assertTrue(sessions.all { session -> session.alerts.all { it.sessionId == session.id } })
+    }
+
+    @Test
+    fun breaksJson_parsesIntoBreakIdeas() {
+        val breakIdeas = json.decodeFromString<List<BreakIdea>>(readMockFile("breaks.json"))
+
+        assertEquals(10, breakIdeas.size)
+        assertEquals(
+            setOf("Stretch", "Eyes", "Breathe", "Move"),
+            breakIdeas.map { it.category }.toSet()
+        )
+        assertTrue(breakIdeas.all { it.durationMinutes > 0 && it.imgSrc.startsWith("https://") })
     }
 }

@@ -30,3 +30,7 @@ fun formatMinutes(minutes: Int): String {
         else -> "${hours}h ${mins}m"
     }
 }
+
+/** Seconds as a clock: 299 -> "04:59" */
+fun formatClock(totalSeconds: Int): String =
+    String.format("%02d:%02d", totalSeconds / 60, totalSeconds % 60)

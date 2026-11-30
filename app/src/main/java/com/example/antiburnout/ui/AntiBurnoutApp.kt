@@ -12,6 +12,7 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.SelfImprovement
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -38,6 +39,9 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.antiburnout.R
+import com.example.antiburnout.ui.breaks.BreakTimerScreen
+import com.example.antiburnout.ui.breaks.BreaksScreen
+import com.example.antiburnout.ui.breaks.BreaksViewModel
 import com.example.antiburnout.ui.home.HomeScreen
 import com.example.antiburnout.ui.sessions.SessionsScreen
 import com.example.antiburnout.ui.sessions.SessionsViewModel
@@ -48,7 +52,8 @@ enum class AntiBurnoutScreen(@StringRes val title: Int, val icon: ImageVector) {
     Breaks(title = R.string.breaks, icon = Icons.Filled.SelfImprovement),
     Journal(title = R.string.journal, icon = Icons.Filled.EditNote),
     Planner(title = R.string.planner, icon = Icons.Filled.Schedule),
-    Settings(title = R.string.settings, icon = Icons.Filled.Settings)
+    Settings(title = R.string.settings, icon = Icons.Filled.Settings),
+    BreakTimer(title = R.string.break_timer, icon = Icons.Filled.Timer)
 }
 
 /** The five tabs. Phones show them in a bottom bar, tablets in a rail down the side. */
@@ -138,6 +143,7 @@ fun AntiBurnoutNavigationRail(
 fun AntiBurnoutApp(
     windowSize: WindowWidthSizeClass,
     sessionsViewModel: SessionsViewModel = viewModel(factory = SessionsViewModel.Factory),
+    breaksViewModel: BreaksViewModel = viewModel(factory = BreaksViewModel.Factory),
     navController: NavHostController = rememberNavController()
 ) {
     val backStackEntry by navController.currentBackStackEntryAsState()
@@ -195,7 +201,29 @@ fun AntiBurnoutApp(
                     )
                 }
                 composable(route = AntiBurnoutScreen.Breaks.name) {
-                    ComingSoonScreen(screen = AntiBurnoutScreen.Breaks)
+                    BreaksScreen(
+                        breaksUiState = breaksViewModel.breaksUiState,
+                        selectedCategory = breaksViewModel.selectedCategory,
+                        onCategorySelected = breaksViewModel::selectCategory,
+                        onBreakClick = { breakIdea ->
+                            breaksViewModel.openBreak(breakIdea)
+                            navController.navigate(AntiBurnoutScreen.BreakTimer.name)
+                        },
+                        retryAction = breaksViewModel::getBreakIdeas,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+                composable(route = AntiBurnoutScreen.BreakTimer.name) {
+                    breaksViewModel.breakTimer?.let { breakTimer ->
+                        BreakTimerScreen(
+                            breakTimer = breakTimer,
+                            isRunning = breaksViewModel.isTimerRunning,
+                            onStart = breaksViewModel::startTimer,
+                            onPause = breaksViewModel::pauseTimer,
+                            onReset = breaksViewModel::resetTimer,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
                 }
                 composable(route = AntiBurnoutScreen.Journal.name) {
                     ComingSoonScreen(screen = AntiBurnoutScreen.Journal)

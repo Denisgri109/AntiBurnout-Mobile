@@ -55,6 +55,20 @@ have to change one web address.
 - Tests: `SessionsViewModelTest` uses a fake repository, and `MockDataTest` checks the JSON still
   fits our data classes.
 
+### Break ideas and the break timer (Roman)
+
+- `breaks.json` comes down through the same Retrofit service, into a `BreaksRepository`.
+- The Breaks screen is a `LazyVerticalGrid` that fits two columns on a phone and more on a tablet.
+  Each photo loads with Coil's `AsyncImage`. You see a placeholder while it loads and a
+  broken-image icon if it fails (Mars Photos and Amphibians codelabs again).
+- The chips at the top filter the ideas to Stretch, Eyes, Breathe or Move.
+- Tap a card to open the break timer. `BreakTimer` counts down with a coroutine and `delay`, a lot
+  like `RaceParticipant` in the Race Tracker codelab. The ring around the clock is animated with
+  `animateFloatAsState`, and a message fades in when the break is over.
+- The timer lives in `BreaksViewModel`, so it doesn't stop when you turn the phone.
+- Tests: `BreakTimerTest` checks start, finish, pause and reset using virtual time.
+  `BreaksViewModelTest` checks loading, errors, the filter and the timer.
+
 ## Built with
 
 Kotlin, Jetpack Compose, Material 3, Navigation Compose, ViewModel and StateFlow, Retrofit with
