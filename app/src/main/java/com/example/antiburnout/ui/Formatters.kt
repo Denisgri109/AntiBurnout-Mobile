@@ -1,8 +1,11 @@
 package com.example.antiburnout.ui
 
+import com.example.antiburnout.model.CheckIn
 import com.example.antiburnout.model.Session
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 private val dayFormatter = DateTimeFormatter.ofPattern("EEE d MMM")
@@ -15,6 +18,9 @@ val Session.end: LocalDateTime? get() = endTime?.let { LocalDateTime.parse(it) }
 val Session.day: LocalDate get() = start.toLocalDate()
 
 val Session.isActive: Boolean get() = status == "active"
+
+val CheckIn.dateTime: LocalDateTime
+    get() = Instant.ofEpochMilli(timestamp).atZone(ZoneId.systemDefault()).toLocalDateTime()
 
 fun LocalDate.toDayLabel(): String = format(dayFormatter)
 

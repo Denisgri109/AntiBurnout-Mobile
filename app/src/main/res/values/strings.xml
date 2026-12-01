@@ -40,4 +40,18 @@
     <string name="pause">Pause</string>
     <string name="reset">Reset</string>
     <string name="break_done">Break done. Nice work!</string>
+
+    <!-- Journal -->
+    <string name="new_check_in">New check-in</string>
+    <string name="empty_journal">No check-ins yet. Tap + to note how you feel.</string>
+    <string name="check_in_time">%1$s at %2$s</string>
+    <string name="energy_and_stress">Energy %1$d/5 · Stress %2$d/5</string>
+    <string name="mood_score">Mood %1$d out of 5</string>
+    <string name="how_do_you_feel">How do you feel right now?</string>
+    <string name="energy">Energy</string>
+    <string name="stress">Stress</string>
+    <string name="level">%1$s: %2$d/5</string>
+    <string name="note">Note (optional)</string>
+    <string name="save">Save</string>
+    <string name="delete">Delete</string>
 </resources>

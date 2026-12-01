@@ -69,6 +69,21 @@ have to change one web address.
 - Tests: `BreakTimerTest` checks start, finish, pause and reset using virtual time.
   `BreaksViewModelTest` checks loading, errors, the filter and the timer.
 
+### Check-in journal with Room (Denis)
+
+- After working you can log a quick check-in: a mood face, energy and stress from 1 to 5, and a
+  note if you want one.
+- Check-ins are saved on the phone in a Room database (`CheckIn` entity, `CheckInDao`,
+  `AntiBurnoutDatabase`), so they're still there after you close the app.
+- `OfflineCheckInsRepository` goes into the `AppContainer`, which now gets the app's `Context` so it
+  can open the database.
+- `JournalViewModel` turns the DAO's `Flow` into a `StateFlow` with `stateIn`, so the list updates
+  on its own when you add or delete a check-in (like the Inventory codelab).
+- The Journal screen is a `LazyColumn` of cards with a + button for a new check-in and a bin icon to
+  delete one.
+- Tests: `JournalViewModelTest` runs locally with a fake repository. `CheckInDaoTest` runs on an
+  emulator using an in-memory database.
+
 ## Built with
 
 Kotlin, Jetpack Compose, Material 3, Navigation Compose, ViewModel and StateFlow, Retrofit with

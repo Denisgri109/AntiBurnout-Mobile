@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Home
@@ -27,9 +28,11 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -43,6 +46,9 @@ import com.example.antiburnout.ui.breaks.BreakTimerScreen
 import com.example.antiburnout.ui.breaks.BreaksScreen
 import com.example.antiburnout.ui.breaks.BreaksViewModel
 import com.example.antiburnout.ui.home.HomeScreen
+import com.example.antiburnout.ui.journal.JournalScreen
+import com.example.antiburnout.ui.journal.JournalViewModel
+import com.example.antiburnout.ui.journal.NewCheckInScreen
 import com.example.antiburnout.ui.sessions.SessionsScreen
 import com.example.antiburnout.ui.sessions.SessionsViewModel
 
@@ -53,7 +59,8 @@ enum class AntiBurnoutScreen(@StringRes val title: Int, val icon: ImageVector) {
     Journal(title = R.string.journal, icon = Icons.Filled.EditNote),
     Planner(title = R.string.planner, icon = Icons.Filled.Schedule),
     Settings(title = R.string.settings, icon = Icons.Filled.Settings),
-    BreakTimer(title = R.string.break_timer, icon = Icons.Filled.Timer)
+    BreakTimer(title = R.string.break_timer, icon = Icons.Filled.Timer),
+    NewCheckIn(title = R.string.new_check_in, icon = Icons.Filled.Add)
 }
 
 /** The five tabs. Phones show them in a bottom bar, tablets in a rail down the side. */
@@ -144,6 +151,7 @@ fun AntiBurnoutApp(
     windowSize: WindowWidthSizeClass,
     sessionsViewModel: SessionsViewModel = viewModel(factory = SessionsViewModel.Factory),
     breaksViewModel: BreaksViewModel = viewModel(factory = BreaksViewModel.Factory),
+    journalViewModel: JournalViewModel = viewModel(factory = JournalViewModel.Factory),
     navController: NavHostController = rememberNavController()
 ) {
     val backStackEntry by navController.currentBackStackEntryAsState()
@@ -226,13 +234,30 @@ fun AntiBurnoutApp(
                     }
                 }
                 composable(route = AntiBurnoutScreen.Journal.name) {
-                    ComingSoonScreen(screen = AntiBurnoutScreen.Journal)
+                    val journalUiState by journalViewModel.journalUiState.collectAsState()
+                    JournalScreen(
+                        journalUiState = journalUiState,
+                        onAddCheckIn = { navController.navigate(AntiBurnoutScreen.NewCheckIn.name) },
+                        onDeleteCheckIn = journalViewModel::deleteCheckIn,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+                composable(route = AntiBurnoutScreen.NewCheckIn.name) {
+                    NewCheckInScreen(
+                        checkIn = journalViewModel.newCheckIn,
+                        onCheckInChange = journalViewModel::updateNewCheckIn,
+                        onSave = {
+                            journalViewModel.saveCheckIn()
+                            navController.navigateUp()
+                        },
+                        modifier = Modifier.fillMaxSize()
+                    )
                 }
                 composable(route = AntiBurnoutScreen.Planner.name) {
-                    ComingSoonScreen(screen = AntiBurnoutScreen.Planner)
+                    Text(stringResource(R.string.coming_soon), Modifier.padding(dimensionResource(R.dimen.padding_medium)))
                 }
                 composable(route = AntiBurnoutScreen.Settings.name) {
-                    ComingSoonScreen(screen = AntiBurnoutScreen.Settings)
+                    Text(stringResource(R.string.coming_soon), Modifier.padding(dimensionResource(R.dimen.padding_medium)))
                 }
             }
         }
