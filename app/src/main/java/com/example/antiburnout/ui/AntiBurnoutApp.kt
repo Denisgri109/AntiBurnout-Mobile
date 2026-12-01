@@ -32,7 +32,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -49,8 +48,11 @@ import com.example.antiburnout.ui.home.HomeScreen
 import com.example.antiburnout.ui.journal.JournalScreen
 import com.example.antiburnout.ui.journal.JournalViewModel
 import com.example.antiburnout.ui.journal.NewCheckInScreen
+import com.example.antiburnout.ui.planner.PlannerScreen
 import com.example.antiburnout.ui.sessions.SessionsScreen
 import com.example.antiburnout.ui.sessions.SessionsViewModel
+import com.example.antiburnout.ui.settings.SettingsScreen
+import com.example.antiburnout.ui.settings.SettingsViewModel
 
 enum class AntiBurnoutScreen(@StringRes val title: Int, val icon: ImageVector) {
     Home(title = R.string.home, icon = Icons.Filled.Home),
@@ -152,6 +154,7 @@ fun AntiBurnoutApp(
     sessionsViewModel: SessionsViewModel = viewModel(factory = SessionsViewModel.Factory),
     breaksViewModel: BreaksViewModel = viewModel(factory = BreaksViewModel.Factory),
     journalViewModel: JournalViewModel = viewModel(factory = JournalViewModel.Factory),
+    settingsViewModel: SettingsViewModel = viewModel(factory = SettingsViewModel.Factory),
     navController: NavHostController = rememberNavController()
 ) {
     val backStackEntry by navController.currentBackStackEntryAsState()
@@ -254,10 +257,21 @@ fun AntiBurnoutApp(
                     )
                 }
                 composable(route = AntiBurnoutScreen.Planner.name) {
-                    Text(stringResource(R.string.coming_soon), Modifier.padding(dimensionResource(R.dimen.padding_medium)))
+                    val userPreferences by settingsViewModel.userPreferences.collectAsState()
+                    PlannerScreen(userPreferences = userPreferences, modifier = Modifier.fillMaxSize())
                 }
                 composable(route = AntiBurnoutScreen.Settings.name) {
-                    Text(stringResource(R.string.coming_soon), Modifier.padding(dimensionResource(R.dimen.padding_medium)))
+                    val userPreferences by settingsViewModel.userPreferences.collectAsState()
+                    SettingsScreen(
+                        userPreferences = userPreferences,
+                        nameInput = settingsViewModel.nameInput,
+                        onNameChange = settingsViewModel::updateName,
+                        onFocusMinutesChange = settingsViewModel::updateFocusMinutes,
+                        onBreakMinutesChange = settingsViewModel::updateBreakMinutes,
+                        onDailyLimitChange = settingsViewModel::updateDailyLimitMinutes,
+                        onDarkModeChange = settingsViewModel::updateDarkMode,
+                        modifier = Modifier.fillMaxSize()
+                    )
                 }
             }
         }

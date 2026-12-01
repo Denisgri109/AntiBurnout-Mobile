@@ -84,6 +84,20 @@ have to change one web address.
 - Tests: `JournalViewModelTest` runs locally with a fake repository. `CheckInDaoTest` runs on an
   emulator using an in-memory database.
 
+### Settings and the day planner (Roman)
+
+- Settings (the gear in the top bar) saves your name, focus length, break length, daily desk limit
+  and dark mode using Preferences DataStore, like the Dessert Release codelab.
+  `UserPreferencesRepository` gives them back as one `Flow<UserPreferences>`.
+- Dark mode changes the whole app right away, because `MainActivity` reads the setting before it
+  picks the theme.
+- The Planner is our take on the Tip Time codelab. You type how many hours you want to work and it
+  tells you how many focus sessions and breaks that works out to, and roughly when you'll finish.
+  If that's more than your daily limit, you get a warning in red.
+- `planDay()` is a plain function, so `DayPlanTest` can test it the same way Tip Time tests
+  `calculateTip()`.
+- The "Coming soon" placeholder is gone, since every tab has a real screen now.
+
 ## Built with
 
 Kotlin, Jetpack Compose, Material 3, Navigation Compose, ViewModel and StateFlow, Retrofit with

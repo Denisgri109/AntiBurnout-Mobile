@@ -12,7 +12,6 @@
     <string name="planner">Planner</string>
     <string name="settings">Settings</string>
     <string name="back_button">Back</string>
-    <string name="coming_soon">Coming soon</string>
 
     <!-- Loading from the mock API -->
     <string name="loading">Loading desk data…</string>
@@ -54,4 +53,20 @@
     <string name="note">Note (optional)</string>
     <string name="save">Save</string>
     <string name="delete">Delete</string>
+
+    <!-- Settings -->
+    <string name="your_name">Your name</string>
+    <string name="focus_length">Focus session</string>
+    <string name="break_length">Break</string>
+    <string name="daily_limit">Daily desk limit</string>
+    <string name="dark_mode">Dark mode</string>
+    <string name="setting_value">%1$s: %2$s</string>
+
+    <!-- Planner -->
+    <string name="plan_your_day">Plan your work day</string>
+    <string name="hours_of_work">Hours of work today</string>
+    <string name="focus_sessions">Focus sessions: %1$d × %2$s</string>
+    <string name="breaks_count">Breaks: %1$d × %2$s</string>
+    <string name="finish_around">If you start now, you\'ll finish around %1$s</string>
+    <string name="over_limit">That\'s more than your daily limit of %1$s. Try a shorter day.</string>
 </resources>

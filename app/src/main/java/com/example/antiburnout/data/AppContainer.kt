@@ -1,16 +1,22 @@
 package com.example.antiburnout.data
 
 import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.preferencesDataStore
 import com.example.antiburnout.network.AntiBurnoutApiService
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
 import retrofit2.Retrofit
 
+private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "user_preferences")
+
 interface AppContainer {
     val sessionsRepository: SessionsRepository
     val breaksRepository: BreaksRepository
     val checkInsRepository: CheckInsRepository
+    val userPreferencesRepository: UserPreferencesRepository
 }
 
 class DefaultAppContainer(private val context: Context) : AppContainer {
@@ -39,5 +45,9 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
 
     override val checkInsRepository: CheckInsRepository by lazy {
         OfflineCheckInsRepository(AntiBurnoutDatabase.getDatabase(context).checkInDao())
+    }
+
+    override val userPreferencesRepository: UserPreferencesRepository by lazy {
+        UserPreferencesRepository(context.dataStore)
     }
 }

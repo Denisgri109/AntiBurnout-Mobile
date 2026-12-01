@@ -10,8 +10,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.antiburnout.ui.AntiBurnoutApp
+import com.example.antiburnout.ui.settings.SettingsViewModel
 import com.example.antiburnout.ui.theme.AntiBurnoutTheme
 
 private const val TAG = "MainActivity"
@@ -24,13 +28,19 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         Log.d(TAG, "onCreate Called")
         setContent {
-            AntiBurnoutTheme {
+            // Made here so the dark mode switch in Settings can change the whole app
+            val settingsViewModel: SettingsViewModel = viewModel(factory = SettingsViewModel.Factory)
+            val userPreferences by settingsViewModel.userPreferences.collectAsState()
+            AntiBurnoutTheme(darkTheme = userPreferences.darkMode) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
                     val windowSize = calculateWindowSizeClass(this)
-                    AntiBurnoutApp(windowSize = windowSize.widthSizeClass)
+                    AntiBurnoutApp(
+                        windowSize = windowSize.widthSizeClass,
+                        settingsViewModel = settingsViewModel
+                    )
                 }
             }
         }
