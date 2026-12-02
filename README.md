@@ -21,6 +21,38 @@ folder in this repo with JSON files that look exactly like our UDP database:
 The app downloads these files from GitHub. If we want it to use the real server one day, we only
 have to change one web address.
 
+## Running it
+
+Open the project in a recent Android Studio (it uses AGP 9 and Kotlin 2.2) and let Gradle sync.
+Then run `app` on an emulator or a phone with Android 8.0 (API 26) or newer. It needs internet for
+the desk data and the break photos. On a tablet emulator the bottom bar turns into a side rail.
+
+To run the tests:
+
+- Local tests: right-click `app/src/test` and pick *Run 'Tests in ...'*, or run
+  `./gradlew testDebugUnitTest`.
+- The Room test needs an emulator running. Run `app/src/androidTest`, or
+  `./gradlew connectedDebugAndroidTest`.
+
+## Course topics
+
+| Topic | Where it is in the app |
+| --- | --- |
+| Composables, state and previews | Every screen in `ui/` has a `@Preview` |
+| Logging and the activity lifecycle | `MainActivity` logs each lifecycle callback, and the Sessions and Breaks ViewModels log what they load |
+| Lists and cards | `LazyColumn` in Sessions and Journal, `LazyVerticalGrid` in Breaks, a `LazyRow` of filter chips |
+| Material Design 3 | Our own green colours in light and dark mode, text styles, shapes, top bar, bottom bar and rail, cards, chips, sliders, a switch and a floating button |
+| Animation | `animateContentSize` on session cards, `animateFloatAsState` on the break timer, `Animatable` on the Home ring, `AnimatedVisibility` when a break ends |
+| Architecture | ViewModels with UI state, `StateFlow`, repositories and a hand-made `AppContainer` |
+| Navigation | `NavHost` with enum routes, one route with an argument (`SessionDetail/{sessionId}`), and tabs that remember their state |
+| Coroutines | Network calls in `viewModelScope`, and the break timer counting down with `delay` |
+| Retrofit | `AntiBurnoutApiService` with kotlinx.serialization |
+| Coil | Break photos with `AsyncImage`, a placeholder and an error image |
+| Screen sizes | Window size classes pick the bottom bar or the rail, and the Breaks grid fits more columns on wide screens |
+| Room | The check-in journal (`CheckIn`, `CheckInDao`, `AntiBurnoutDatabase`) |
+| DataStore | Settings saved with Preferences DataStore |
+| Testing | 24 local tests (ViewModels with fakes, plain functions and the mock JSON) and 2 Room tests that run on a device |
+
 ## What's in the app
 
 ### Setup and theme (Denis)
@@ -108,6 +140,31 @@ have to change one web address.
   the break). `animateContentSize` makes the card grow smoothly, like the Woof codelab.
 - Tapping a card opens a details screen. The session id is passed as a navigation argument
   (`SessionDetail/{sessionId}`), the way the Navigation codelab passes data between screens.
+
+### Home dashboard and polish (Denis)
+
+- Home says hi using the name from Settings ("Good morning, Denis"). `greetingFor()` picks the
+  greeting from the hour, and `GreetingTest` checks it.
+- A ring fills up to show the latest day's desk time against your daily limit, using `Animatable`,
+  with that day's burnout risk next to it.
+- Your last journal check-in is shown underneath, plus buttons to take a break or add a check-in.
+- A new app icon in our green.
+- Two small fixes from testing on the emulator: inner screens like the break timer keep their tab
+  lit up in the bottom bar, and the clock and icons at the top of the phone follow our dark mode
+  switch.
+
+## Who did what
+
+| Commit | Who | What |
+| --- | --- | --- |
+| 1 | Denis | Project setup, theme and mock UDP data |
+| 2 | Roman | Navigation with a bottom bar and tablet rail |
+| 3 | Denis | Desk sessions from the mock API with Retrofit |
+| 4 | Roman | Break ideas with Coil photos and a break timer |
+| 5 | Denis | Check-in journal saved with Room |
+| 6 | Roman | Settings with DataStore and the day planner |
+| 7 | Denis | Session details, expanding cards and burnout risk |
+| 8 | Denis | Home dashboard and final polish |
 
 ## Built with
 

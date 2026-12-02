@@ -1,8 +1,16 @@
 <resources>
     <string name="app_name">AntiBurnout</string>
-    <string name="welcome_title">AntiBurnout Companion</string>
     <string name="welcome_tagline">Your desk, your rhythm.</string>
-    <string name="welcome_body">The phone side of our AntiBurnout desk system. It shows what your desk sensors recorded, suggests breaks and helps you plan a healthier work day.</string>
+
+    <!-- Home -->
+    <string name="good_morning">Good morning</string>
+    <string name="good_afternoon">Good afternoon</string>
+    <string name="good_evening">Good evening</string>
+    <string name="greeting_with_name">%1$s, %2$s</string>
+    <string name="no_desk_data">No desk data to show yet.</string>
+    <string name="of_your_limit">of your %1$s daily limit</string>
+    <string name="latest_check_in">Your last check-in</string>
+    <string name="take_a_break">Take a break</string>
 
     <!-- Navigation -->
     <string name="home">Home</string>

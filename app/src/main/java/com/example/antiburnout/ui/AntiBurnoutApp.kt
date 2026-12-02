@@ -80,6 +80,15 @@ private val navigationTabs = listOf(
     AntiBurnoutScreen.Planner
 )
 
+/** The tab to light up. Screens you open from a tab keep that tab lit. */
+val AntiBurnoutScreen.tab: AntiBurnoutScreen
+    get() = when (this) {
+        AntiBurnoutScreen.SessionDetail -> AntiBurnoutScreen.Sessions
+        AntiBurnoutScreen.BreakTimer -> AntiBurnoutScreen.Breaks
+        AntiBurnoutScreen.NewCheckIn -> AntiBurnoutScreen.Journal
+        else -> this
+    }
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AntiBurnoutAppBar(
@@ -127,7 +136,7 @@ fun AntiBurnoutBottomBar(
     NavigationBar(modifier = modifier) {
         navigationTabs.forEach { screen ->
             NavigationBarItem(
-                selected = currentScreen == screen,
+                selected = currentScreen.tab == screen,
                 onClick = { onTabSelected(screen) },
                 icon = { Icon(imageVector = screen.icon, contentDescription = null) },
                 label = { Text(stringResource(screen.title)) }
@@ -145,7 +154,7 @@ fun AntiBurnoutNavigationRail(
     NavigationRail(modifier = modifier) {
         navigationTabs.forEach { screen ->
             NavigationRailItem(
-                selected = currentScreen == screen,
+                selected = currentScreen.tab == screen,
                 onClick = { onTabSelected(screen) },
                 icon = { Icon(imageVector = screen.icon, contentDescription = null) },
                 label = { Text(stringResource(screen.title)) }
@@ -170,6 +179,9 @@ fun AntiBurnoutApp(
     )
     val useNavigationRail = windowSize != WindowWidthSizeClass.Compact
     val userPreferences by settingsViewModel.userPreferences.collectAsState()
+    val journalUiState by journalViewModel.journalUiState.collectAsState()
+    // Home and Session details both need the sessions once they've loaded
+    val sessions = (sessionsViewModel.sessionsUiState as? SessionsUiState.Success)?.sessions.orEmpty()
 
     val navigateToTab: (AntiBurnoutScreen) -> Unit = { screen ->
         navController.navigate(screen.name) {
@@ -209,7 +221,15 @@ fun AntiBurnoutApp(
                 modifier = Modifier.weight(1f)
             ) {
                 composable(route = AntiBurnoutScreen.Home.name) {
-                    HomeScreen(modifier = Modifier.fillMaxSize())
+                    HomeScreen(
+                        name = userPreferences.name,
+                        sessions = sessions,
+                        dailyLimitMinutes = userPreferences.dailyLimitMinutes,
+                        latestCheckIn = journalUiState.checkIns.firstOrNull(),
+                        onTakeBreak = { navigateToTab(AntiBurnoutScreen.Breaks) },
+                        onCheckIn = { navController.navigate(AntiBurnoutScreen.NewCheckIn.name) },
+                        modifier = Modifier.fillMaxSize()
+                    )
                 }
                 composable(route = AntiBurnoutScreen.Sessions.name) {
                     SessionsScreen(
@@ -227,8 +247,6 @@ fun AntiBurnoutApp(
                     arguments = listOf(navArgument("sessionId") { type = NavType.IntType })
                 ) { backStackEntry ->
                     val sessionId = backStackEntry.arguments?.getInt("sessionId")
-                    val sessions = (sessionsViewModel.sessionsUiState as? SessionsUiState.Success)
-                        ?.sessions.orEmpty()
                     sessions.find { it.id == sessionId }?.let { session ->
                         SessionDetailScreen(
                             session = session,
@@ -264,7 +282,6 @@ fun AntiBurnoutApp(
                     }
                 }
                 composable(route = AntiBurnoutScreen.Journal.name) {
-                    val journalUiState by journalViewModel.journalUiState.collectAsState()
                     JournalScreen(
                         journalUiState = journalUiState,
                         onAddCheckIn = { navController.navigate(AntiBurnoutScreen.NewCheckIn.name) },
