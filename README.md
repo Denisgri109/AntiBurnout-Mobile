@@ -98,6 +98,17 @@ have to change one web address.
   `calculateTip()`.
 - The "Coming soon" placeholder is gone, since every tab has a real screen now.
 
+### Session details and burnout risk (Denis)
+
+- Every day in the Sessions list now has a burnout risk label: Low, Medium or High.
+- The score is out of 100 and comes from three things: how long you sat compared with your daily
+  limit, how many desk alerts you ignored, and how far your longest sitting went past an hour.
+  `burnoutScore()` is a plain function, so `BurnoutRiskTest` can check it without an emulator.
+- Session cards open and close with an arrow to show their alerts (time, type, and whether you took
+  the break). `animateContentSize` makes the card grow smoothly, like the Woof codelab.
+- Tapping a card opens a details screen. The session id is passed as a navigation argument
+  (`SessionDetail/{sessionId}`), the way the Navigation codelab passes data between screens.
+
 ## Built with
 
 Kotlin, Jetpack Compose, Material 3, Navigation Compose, ViewModel and StateFlow, Retrofit with

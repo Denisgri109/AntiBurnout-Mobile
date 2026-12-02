@@ -30,6 +30,16 @@
         <item quantity="one">%1$d alert</item>
         <item quantity="other">%1$d alerts</item>
     </plurals>
+    <string name="show_alerts">Show alerts</string>
+    <string name="alert_taken">Break taken</string>
+    <string name="alert_ignored">Ignored</string>
+    <string name="risk_level">%1$s risk</string>
+
+    <!-- Session details -->
+    <string name="session_details">Session details</string>
+    <string name="day_risk_score">Burnout risk that day: %1$d/100</string>
+    <string name="alerts_in_session">Alerts in this session</string>
+    <string name="no_alerts">No alerts in this session.</string>
 
     <!-- Breaks -->
     <string name="break_timer">Break timer</string>

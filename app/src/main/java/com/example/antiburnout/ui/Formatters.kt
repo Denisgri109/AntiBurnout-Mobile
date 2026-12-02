@@ -1,5 +1,6 @@
 package com.example.antiburnout.ui
 
+import com.example.antiburnout.model.Alert
 import com.example.antiburnout.model.CheckIn
 import com.example.antiburnout.model.Session
 import java.time.Instant
@@ -18,6 +19,11 @@ val Session.end: LocalDateTime? get() = endTime?.let { LocalDateTime.parse(it) }
 val Session.day: LocalDate get() = start.toLocalDate()
 
 val Session.isActive: Boolean get() = status == "active"
+
+val Alert.time: LocalDateTime get() = LocalDateTime.parse(timestamp)
+
+/** The desk sends alert types like "long_sitting". This turns that into "Long sitting". */
+val Alert.typeLabel: String get() = alertType.replace('_', ' ').replaceFirstChar { it.uppercase() }
 
 val CheckIn.dateTime: LocalDateTime
     get() = Instant.ofEpochMilli(timestamp).atZone(ZoneId.systemDefault()).toLocalDateTime()

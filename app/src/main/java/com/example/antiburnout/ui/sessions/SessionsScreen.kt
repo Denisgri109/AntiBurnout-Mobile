@@ -1,5 +1,6 @@
 package com.example.antiburnout.ui.sessions
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -14,14 +15,21 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
@@ -40,14 +48,18 @@ import com.example.antiburnout.ui.formatMinutes
 import com.example.antiburnout.ui.isActive
 import com.example.antiburnout.ui.start
 import com.example.antiburnout.ui.theme.AntiBurnoutTheme
+import com.example.antiburnout.ui.time
 import com.example.antiburnout.ui.toDayLabel
 import com.example.antiburnout.ui.toTimeLabel
+import com.example.antiburnout.ui.typeLabel
 import java.time.LocalDate
 import kotlin.math.roundToInt
 
 @Composable
 fun SessionsScreen(
     sessionsUiState: SessionsUiState,
+    dailyLimitMinutes: Int,
+    onSessionClick: (Session) -> Unit,
     retryAction: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -55,6 +67,8 @@ fun SessionsScreen(
         is SessionsUiState.Loading -> LoadingScreen(modifier.fillMaxSize())
         is SessionsUiState.Success -> SessionsList(
             sessions = sessionsUiState.sessions,
+            dailyLimitMinutes = dailyLimitMinutes,
+            onSessionClick = onSessionClick,
             modifier = modifier
         )
         is SessionsUiState.Error -> ErrorScreen(retryAction, modifier.fillMaxSize())
@@ -62,7 +76,12 @@ fun SessionsScreen(
 }
 
 @Composable
-fun SessionsList(sessions: List<Session>, modifier: Modifier = Modifier) {
+fun SessionsList(
+    sessions: List<Session>,
+    dailyLimitMinutes: Int,
+    onSessionClick: (Session) -> Unit,
+    modifier: Modifier = Modifier
+) {
     val sessionsByDay = sessions.groupBy { it.day }
     LazyColumn(
         modifier = modifier,
@@ -71,41 +90,58 @@ fun SessionsList(sessions: List<Session>, modifier: Modifier = Modifier) {
     ) {
         sessionsByDay.forEach { (day, daySessions) ->
             item(key = day.toString()) {
-                DayHeader(day = day, totalMinutes = daySessions.sumOf { it.durationMinutes })
+                DayHeader(
+                    day = day,
+                    totalMinutes = daySessions.sumOf { it.durationMinutes },
+                    riskLevel = riskLevel(burnoutScore(daySessions, dailyLimitMinutes))
+                )
             }
             items(items = daySessions, key = { session -> session.id }) { session ->
-                SessionCard(session = session, modifier = Modifier.fillMaxWidth())
+                SessionCard(
+                    session = session,
+                    onClick = { onSessionClick(session) },
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
         }
     }
 }
 
 @Composable
-fun DayHeader(day: LocalDate, totalMinutes: Int, modifier: Modifier = Modifier) {
+fun DayHeader(day: LocalDate, totalMinutes: Int, riskLevel: RiskLevel, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier
             .fillMaxWidth()
             .padding(top = dimensionResource(R.dimen.padding_small)),
-        verticalAlignment = Alignment.Bottom
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
-            text = day.toDayLabel(),
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.primary
-        )
-        Spacer(modifier = Modifier.weight(1f))
-        Text(
-            text = stringResource(R.string.day_total, formatMinutes(totalMinutes)),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = day.toDayLabel(),
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.primary
+            )
+            Text(
+                text = stringResource(R.string.day_total, formatMinutes(totalMinutes)),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        RiskPill(level = riskLevel)
     }
 }
 
 @Composable
-fun SessionCard(session: Session, modifier: Modifier = Modifier) {
-    Card(modifier = modifier) {
-        Column(modifier = Modifier.padding(dimensionResource(R.dimen.padding_medium))) {
+fun SessionCard(session: Session, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    var expanded by rememberSaveable { mutableStateOf(false) }
+
+    Card(onClick = onClick, modifier = modifier) {
+        Column(
+            modifier = Modifier
+                // Grows and shrinks smoothly when the alerts open or close (Woof codelab)
+                .animateContentSize()
+                .padding(dimensionResource(R.dimen.padding_medium))
+        ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = stringResource(
@@ -126,8 +162,19 @@ fun SessionCard(session: Session, modifier: Modifier = Modifier) {
             Spacer(modifier = Modifier.height(12.dp))
             PresenceBar(presenceRatio = session.presenceRatio)
             if (session.alerts.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small)))
-                AlertCount(count = session.alerts.size)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    AlertCount(count = session.alerts.size)
+                    Spacer(modifier = Modifier.weight(1f))
+                    IconButton(onClick = { expanded = !expanded }) {
+                        Icon(
+                            imageVector = if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+                            contentDescription = stringResource(R.string.show_alerts)
+                        )
+                    }
+                }
+                if (expanded) {
+                    session.alerts.forEach { alert -> AlertRow(alert = alert) }
+                }
             }
         }
     }
@@ -143,6 +190,25 @@ fun StatusPill(isActive: Boolean, modifier: Modifier = Modifier) {
     ) {
         Text(
             text = stringResource(if (isActive) R.string.status_active else R.string.status_completed),
+            style = MaterialTheme.typography.labelLarge,
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+        )
+    }
+}
+
+@Composable
+fun RiskPill(level: RiskLevel, modifier: Modifier = Modifier) {
+    Surface(
+        modifier = modifier,
+        shape = MaterialTheme.shapes.small,
+        color = when (level) {
+            RiskLevel.Low -> MaterialTheme.colorScheme.primaryContainer
+            RiskLevel.Medium -> MaterialTheme.colorScheme.tertiaryContainer
+            RiskLevel.High -> MaterialTheme.colorScheme.errorContainer
+        }
+    ) {
+        Text(
+            text = stringResource(R.string.risk_level, level.name),
             style = MaterialTheme.typography.labelLarge,
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
         )
@@ -184,6 +250,29 @@ fun AlertCount(count: Int, modifier: Modifier = Modifier) {
     }
 }
 
+/** One alert: when it went off, what kind it was, and whether you took the break. */
+@Composable
+fun AlertRow(alert: Alert, modifier: Modifier = Modifier) {
+    Row(modifier = modifier.padding(vertical = 4.dp)) {
+        Text(
+            text = alert.time.toTimeLabel(),
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.width(56.dp)
+        )
+        Text(
+            text = alert.typeLabel,
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.weight(1f)
+        )
+        Text(
+            text = stringResource(if (alert.acknowledged) R.string.alert_taken else R.string.alert_ignored),
+            style = MaterialTheme.typography.labelLarge,
+            color = if (alert.acknowledged) MaterialTheme.colorScheme.primary
+            else MaterialTheme.colorScheme.error
+        )
+    }
+}
+
 val previewSessions = listOf(
     Session(
         id = 2, userId = 1, startTime = "2026-12-04T14:00:00", endTime = null,
@@ -203,6 +292,11 @@ val previewSessions = listOf(
 @Composable
 fun SessionsListPreview() {
     AntiBurnoutTheme {
-        SessionsList(sessions = previewSessions, modifier = Modifier.fillMaxSize())
+        SessionsList(
+            sessions = previewSessions,
+            dailyLimitMinutes = 480,
+            onSessionClick = {},
+            modifier = Modifier.fillMaxSize()
+        )
     }
 }

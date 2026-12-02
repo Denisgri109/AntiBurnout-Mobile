@@ -10,6 +10,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.SelfImprovement
 import androidx.compose.material.icons.filled.Settings
@@ -36,10 +37,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.example.antiburnout.R
 import com.example.antiburnout.ui.breaks.BreakTimerScreen
 import com.example.antiburnout.ui.breaks.BreaksScreen
@@ -49,7 +52,9 @@ import com.example.antiburnout.ui.journal.JournalScreen
 import com.example.antiburnout.ui.journal.JournalViewModel
 import com.example.antiburnout.ui.journal.NewCheckInScreen
 import com.example.antiburnout.ui.planner.PlannerScreen
+import com.example.antiburnout.ui.sessions.SessionDetailScreen
 import com.example.antiburnout.ui.sessions.SessionsScreen
+import com.example.antiburnout.ui.sessions.SessionsUiState
 import com.example.antiburnout.ui.sessions.SessionsViewModel
 import com.example.antiburnout.ui.settings.SettingsScreen
 import com.example.antiburnout.ui.settings.SettingsViewModel
@@ -62,7 +67,8 @@ enum class AntiBurnoutScreen(@StringRes val title: Int, val icon: ImageVector) {
     Planner(title = R.string.planner, icon = Icons.Filled.Schedule),
     Settings(title = R.string.settings, icon = Icons.Filled.Settings),
     BreakTimer(title = R.string.break_timer, icon = Icons.Filled.Timer),
-    NewCheckIn(title = R.string.new_check_in, icon = Icons.Filled.Add)
+    NewCheckIn(title = R.string.new_check_in, icon = Icons.Filled.Add),
+    SessionDetail(title = R.string.session_details, icon = Icons.Filled.Info)
 }
 
 /** The five tabs. Phones show them in a bottom bar, tablets in a rail down the side. */
@@ -163,6 +169,7 @@ fun AntiBurnoutApp(
         backStackEntry?.destination?.route?.substringBefore("/") ?: AntiBurnoutScreen.Home.name
     )
     val useNavigationRail = windowSize != WindowWidthSizeClass.Compact
+    val userPreferences by settingsViewModel.userPreferences.collectAsState()
 
     val navigateToTab: (AntiBurnoutScreen) -> Unit = { screen ->
         navController.navigate(screen.name) {
@@ -207,9 +214,29 @@ fun AntiBurnoutApp(
                 composable(route = AntiBurnoutScreen.Sessions.name) {
                     SessionsScreen(
                         sessionsUiState = sessionsViewModel.sessionsUiState,
+                        dailyLimitMinutes = userPreferences.dailyLimitMinutes,
+                        onSessionClick = { session ->
+                            navController.navigate("${AntiBurnoutScreen.SessionDetail.name}/${session.id}")
+                        },
                         retryAction = sessionsViewModel::getSessions,
                         modifier = Modifier.fillMaxSize()
                     )
+                }
+                composable(
+                    route = "${AntiBurnoutScreen.SessionDetail.name}/{sessionId}",
+                    arguments = listOf(navArgument("sessionId") { type = NavType.IntType })
+                ) { backStackEntry ->
+                    val sessionId = backStackEntry.arguments?.getInt("sessionId")
+                    val sessions = (sessionsViewModel.sessionsUiState as? SessionsUiState.Success)
+                        ?.sessions.orEmpty()
+                    sessions.find { it.id == sessionId }?.let { session ->
+                        SessionDetailScreen(
+                            session = session,
+                            daySessions = sessions.filter { it.day == session.day },
+                            dailyLimitMinutes = userPreferences.dailyLimitMinutes,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
                 }
                 composable(route = AntiBurnoutScreen.Breaks.name) {
                     BreaksScreen(
@@ -257,11 +284,9 @@ fun AntiBurnoutApp(
                     )
                 }
                 composable(route = AntiBurnoutScreen.Planner.name) {
-                    val userPreferences by settingsViewModel.userPreferences.collectAsState()
                     PlannerScreen(userPreferences = userPreferences, modifier = Modifier.fillMaxSize())
                 }
                 composable(route = AntiBurnoutScreen.Settings.name) {
-                    val userPreferences by settingsViewModel.userPreferences.collectAsState()
                     SettingsScreen(
                         userPreferences = userPreferences,
                         nameInput = settingsViewModel.nameInput,
